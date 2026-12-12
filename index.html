@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taller Capítulo 3 · Para Reflexionar</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --marfil: #FFFDF8;
+      --marfil-calido: #FDF6EA;
+      --dorado-miel: #D49B35;
+      --dorado-brillo: #F3C96B;
+      --dorado-suave: rgba(212, 155, 53, 0.16);
+      --coral-amanecer: #E87A64;
+      --coral-suave: rgba(232, 122, 100, 0.14);
+      --azul-cielo: #5B9BD5;
+      --azul-suave: rgba(91, 155, 213, 0.14);
+      --texto-oscuro: #3A2E25;
+      --texto-medio: #6B5B4E;
+      --borde-dorado: rgba(212, 155, 53, 0.35);
+      --sombra-calida: 0 14px 36px rgba(186, 134, 56, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--texto-oscuro);
+      background: linear-gradient(135deg, var(--marfil) 0%, #FFF7EA 45%, #F2F8FD 100%);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+    .contenedor { max-width: 850px; margin: 0 auto; padding: 28px 18px 60px; }
+    .cabecera {
+      background: linear-gradient(145deg, #FFFFFF, #FDF6EA);
+      border: 1.5px solid var(--borde-dorado);
+      border-radius: 26px;
+      padding: 32px 24px 26px;
+      text-align: center;
+      box-shadow: var(--sombra-calida);
+      margin-bottom: 22px;
+    }
+    .emblema-svg { width: 74px; height: 74px; margin: 0 auto 10px; display: block; }
+    .emblema-aro { transform-origin: 50px 50px; animation: girar 24s linear infinite; }
+    @keyframes girar { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .etiqueta-cap {
+      display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--dorado-miel); background: var(--dorado-suave);
+      padding: 6px 16px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .titulo-taller {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4.5vw, 2.8rem);
+      font-weight: 700; color: var(--texto-oscuro);
+    }
+    .ornamento { font-size: 1.2rem; color: var(--coral-amanecer); letter-spacing: 6px; margin: 6px 0 10px; }
+    .intro-texto { max-width: 630px; margin: 0 auto; color: var(--texto-medio); font-size: 1rem; }
+    .panel-control {
+      background: #FFFFFF; border: 1.5px solid var(--borde-dorado);
+      border-radius: 22px; padding: 18px 20px; margin-bottom: 24px;
+      box-shadow: var(--sombra-calida);
+    }
+    .fila-voces { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .grupo-selectores, .acciones-audio { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill-select { display: inline-flex; background: var(--marfil-calido); border: 1px solid var(--borde-dorado); border-radius: 999px; padding: 3px; }
+    .pill-select button {
+      border: none; background: transparent; color: var(--texto-medio);
+      font-family: inherit; font-size: 0.84rem; font-weight: 600;
+      padding: 6px 13px; border-radius: 999px; cursor: pointer;
+    }
+    .pill-select button.activo { background: linear-gradient(135deg, var(--dorado-miel), var(--coral-amanecer)); color: #FFFFFF; }
+    .btn-audio-global {
+      border: none; border-radius: 999px; padding: 8px 16px;
+      font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-escuchar-todo { background: linear-gradient(135deg, var(--azul-cielo), #4686C2); color: #FFFFFF; }
+    .btn-detener { background: var(--coral-suave); color: #B84A35; border: 1px solid rgba(232, 122, 100, 0.4); }
+    .progreso-wrap { border-top: 1px dashed var(--borde-dorado); padding-top: 12px; }
+    .progreso-info { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; color: var(--texto-medio); margin-bottom: 6px; }
+    .estado-guardado { color: var(--azul-cielo); font-weight: 700; }
+    .barra-fondo { width: 100%; height: 10px; background: var(--marfil-calido); border-radius: 999px; overflow: hidden; }
+    .barra-relleno {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--dorado-brillo), var(--dorado-miel), var(--coral-amanecer), var(--azul-cielo));
+      transition: width 0.4s ease;
+    }
+    .tarjeta-pregunta {
+      background: #FFFFFF; border: 1.5px solid var(--borde-dorado);
+      border-radius: 22px; padding: 22px; margin-bottom: 18px; box-shadow: var(--sombra-calida);
+    }
+    .tarjeta-pregunta.completada { border-left: 6px solid var(--dorado-miel); }
+    .pregunta-top { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 12px; }
+    .numero-badge {
+      flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--dorado-miel), var(--coral-amanecer));
+      color: #FFFFFF; font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pregunta-texto { font-size: 1.08rem; font-weight: 700; color: var(--texto-oscuro); padding-top: 3px; }
+    .controles-pregunta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .btn-mini-voz {
+      border: 1px solid var(--borde-dorado); background: var(--marfil-calido); color: var(--texto-oscuro);
+      font-family: inherit; font-size: 0.82rem; font-weight: 600; padding: 6px 13px; border-radius: 999px; cursor: pointer;
+    }
+    .btn-mini-voz.mi-resp { background: var(--azul-suave); border-color: rgba(91, 155, 213, 0.4); color: #2D6294; }
+    textarea {
+      width: 100%; min-height: 110px; border: 1.5px solid rgba(212, 155, 53, 0.32);
+      border-radius: 15px; padding: 14px; font-family: inherit; font-size: 0.98rem;
+      color: var(--texto-oscuro); background: var(--marfil); resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: var(--azul-cielo); background: #FFFFFF; }
+    .tarjeta-envio {
+      background: linear-gradient(145deg, #FFFFFF, #FFF9EE);
+      border: 1.5px solid var(--dorado-miel); border-radius: 24px;
+      padding: 26px 22px; margin-top: 26px; box-shadow: var(--sombra-calida);
+    }
+    .titulo-envio { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .subtitulo-envio { text-align: center; color: var(--texto-medio); font-size: 0.92rem; margin-bottom: 18px; }
+    .grid-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .campo-grupo label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
+    .campo-grupo input {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--borde-dorado);
+      border-radius: 14px; font-family: inherit; font-size: 0.95rem; background: #FFFFFF;
+    }
+    .botones-principales { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .btn-accion {
+      border: none; border-radius: 16px; padding: 14px 16px; font-family: inherit;
+      font-size: 0.92rem; font-weight: 700; cursor: pointer; color: #FFFFFF;
+    }
+    .btn-correo { background: linear-gradient(135deg, var(--dorado-miel), #C48723); }
+    .btn-whatsapp { background: linear-gradient(135deg, var(--coral-amanecer), #D9624B); }
+    .botones-secundarios { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .btn-sec {
+      border: 1px solid var(--borde-dorado); background: #FFFFFF; color: var(--texto-medio);
+      border-radius: 999px; padding: 9px 18px; font-family: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    }
+    .pie-pagina { text-align: center; margin-top: 24px; font-size: 0.85rem; color: var(--texto-medio); }
+    @media (max-width: 640px) { .grid-datos, .botones-principales { grid-template-columns: 1fr; } }
+    @media print { .panel-control, .controles-pregunta, .botones-principales, .botones-secundarios { display: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="contenedor">
+    <header class="cabecera">
+      <svg class="emblema-svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <circle class="emblema-aro" cx="50" cy="50" r="42" stroke="#D49B35" stroke-width="1.6" stroke-dasharray="6 5" />
+        <circle cx="50" cy="50" r="32" fill="#FFF7EA" stroke="#E87A64" stroke-width="1.4" />
+        <polygon points="50,22 57,43 78,50 57,57 50,78 43,57 22,50 43,43" fill="url(#gradEstrella)" />
+        <circle cx="50" cy="50" r="6" fill="#FFFFFF" />
+        <defs>
+          <linearGradient id="gradEstrella" x1="22" y1="22" x2="78" y2="78" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F3C96B" />
+            <stop offset="55%" stop-color="#E87A64" />
+            <stop offset="100%" stop-color="#5B9BD5" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <span class="etiqueta-cap">✦ TALLER INTERACTIVO · CAPÍTULO 3 ✦</span>
+      <h1 class="titulo-taller">PARA REFLEXIONAR</h1>
+      <div class="ornamento">❧ ♡ ❧</div>
+      <p class="intro-texto">
+        Tómate unos minutos para pensar en estas preguntas. Escribe tus respuestas y, si lo deseas, escúchalas en voz alta:
+      </p>
+    </header>
+
+    <section class="panel-control" aria-label="Controles de voz y progreso">
+      <div class="fila-voces">
+        <div class="grupo-selectores">
+          <div class="pill-select">
+            <button type="button" id="btnLangEs" class="activo" onclick="setIdioma('es')">🇪🇸 Español</button>
+            <button type="button" id="btnLangEn" onclick="setIdioma('en')">🇺🇸 English</button>
+          </div>
+          <div class="pill-select">
+            <button type="button" id="btnGenMujer" class="activo" onclick="setGenero('mujer')">👩 Mujer</button>
+            <button type="button" id="btnGenHombre" onclick="setGenero('hombre')">👨 Hombre</button>
+          </div>
+        </div>
+        <div class="acciones-audio">
+          <button type="button" class="btn-audio-global btn-escuchar-todo" onclick="escucharTodo()">🔊 Escuchar todo</button>
+          <button type="button" class="btn-audio-global btn-detener" onclick="detenerVoz()">⏹ Detener</button>
+        </div>
+      </div>
+
+      <div class="progreso-wrap">
+        <div class="progreso-info">
+          <span id="textoProgreso">Avance: 0 de 4 reflexiones completadas</span>
+          <span class="estado-guardado" id="estadoGuardado">✓ Guardado automático activo</span>
+        </div>
+        <div class="barra-fondo">
+          <div class="barra-relleno" id="barraRelleno"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="listaPreguntas">
+      <article class="tarjeta-pregunta" id="card-1">
+        <div class="pregunta-top">
+          <div class="numero-badge">1</div>
+          <h2 class="pregunta-texto" id="preg-1">¿Qué experiencias de mi vida han influido en mi manera de pensar y actuar?</h2>
+        </div>
+        <div class="controles-pregunta">
+          <button type="button" class="btn-mini-voz" onclick="leerPregunta(1)">🔊 Escuchar</button>
+          <button type="button" class="btn-mini-voz mi-resp" onclick="leerRespuesta(1)">🗣️ Mi respuesta</button>
+        </div>
+        <textarea id="resp-1" placeholder="Escribe aquí tu reflexión..." oninput="actualizarTodo()"></textarea>
+      </article>
+
+      <article class="tarjeta-pregunta" id="card-2">
+        <div class="pregunta-top">
+          <div class="numero-badge">2</div>
+          <h2 class="pregunta-texto" id="preg-2">¿Hay alguna situación de mi pasado que hoy comprendo de una manera diferente?</h2>
+        </div>
+        <div class="controles-pregunta">
+          <button type="button" class="btn-mini-voz" onclick="leerPregunta(2)">🔊 Escuchar</button>
+          <button type="button" class="btn-mini-voz mi-resp" onclick="leerRespuesta(2)">🗣️ Mi respuesta</button>
+        </div>
+        <textarea id="resp-2" placeholder="Escribe aquí tu reflexión..." oninput="actualizarTodo()"></textarea>
+      </article>
+
+      <article class="tarjeta-pregunta" id="card-3">
+        <div class="pregunta-top">
+          <div class="numero-badge">3</div>
+          <h2 class="pregunta-texto" id="preg-3">Cuando enfrento una dificultad, ¿suelo verla siempre de la misma manera?</h2>
+        </div>
+        <div class="controles-pregunta">
+          <button type="button" class="btn-mini-voz" onclick="leerPregunta(3)">🔊 Escuchar</button>
+          <button type="button" class="btn-mini-voz mi-resp" onclick="leerRespuesta(3)">🗣️ Mi respuesta</button>
+        </div>
+        <textarea id="resp-3" placeholder="Escribe aquí tu reflexión..." oninput="actualizarTodo()"></textarea>
+      </article>
+
+      <article class="tarjeta-pregunta" id="card-4">
+        <div class="pregunta-top">
+          <div class="numero-badge">4</div>
+          <h2 class="pregunta-texto" id="preg-4">¿Qué podría cambiar si aprendiera a mirar una situación desde otra perspectiva?</h2>
+        </div>
+        <div class="controles-pregunta">
+          <button type="button" class="btn-mini-voz" onclick="leerPregunta(4)">🔊 Escuchar</button>
+          <button type="button" class="btn-mini-voz mi-resp" onclick="leerRespuesta(4)">🗣️ Mi respuesta</button>
+        </div>
+        <textarea id="resp-4" placeholder="Escribe aquí tu reflexión..." oninput="actualizarTodo()"></textarea>
+      </article>
+    </section>
+
+    <section class="tarjeta-envio">
+      <h2 class="titulo-envio">Comparte tu Reflexión con Angélica</h2>
+      <p class="subtitulo-envio">Completa tus datos para enviar tus respuestas o guardar una copia en PDF.</p>
+      <div class="grid-datos">
+        <div class="campo-grupo">
+          <label for="nombreLector">Nombre completo *</label>
+          <input type="text" id="nombreLector" placeholder="Tu nombre y apellido" oninput="actualizarTodo()" required />
+        </div>
+        <div class="campo-grupo">
+          <label for="fechaTaller">Fecha</label>
+          <input type="date" id="fechaTaller" oninput="actualizarTodo()" />
+        </div>
+      </div>
+
+      <div class="botones-principales">
+        <button type="button" class="btn-accion btn-correo" onclick="enviarCorreo()">📥 1. ENVIAR AL CORREO</button>
+        <button type="button" class="btn-accion btn-whatsapp" onclick="enviarWhatsApp()">📲 2. AVISAR POR WHATSAPP</button>
+      </div>
+
+      <div class="botones-secundarios">
+        <button type="button" class="btn-sec" onclick="window.print()">🖨️ Guardar / Imprimir PDF</button>
+        <button type="button" class="btn-sec" onclick="reiniciarTaller()">↺ Reiniciar</button>
+      </div>
+    </section>
+
+    <footer class="pie-pagina">
+      Abraza tus Miedos, Vive tus Sueños · Taller Capítulo 3
+    </footer>
+  </main>
+  <script>
+    const STORAGE_KEY = 'taller_angelica_cap3_reflexion_v1';
+    let idiomaActual = 'es';
+    let generoActual = 'mujer';
+    let vocesDisponibles = [];
+
+    const preguntasEn = {
+      1: 'What experiences in my life have influenced the way I think and act?',
+      2: 'Is there any situation from my past that I understand differently today?',
+      3: 'When I face a difficulty, do I usually see it in the exact same way?',
+      4: 'What could change if I learned to look at a situation from another perspective?'
+    };
+
+    function cargarVoces() {
+      if ('speechSynthesis' in window) {
+        vocesDisponibles = window.speechSynthesis.getVoices();
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      cargarVoces();
+      window.speechSynthesis.onvoiceschanged = cargarVoces;
+    }
+
+    function setIdioma(lang) {
+      idiomaActual = lang;
+      document.getElementById('btnLangEs').classList.toggle('activo', lang === 'es');
+      document.getElementById('btnLangEn').classList.toggle('activo', lang === 'en');
+      detenerVoz();
+    }
+
+    function setGenero(gen) {
+      generoActual = gen;
+      document.getElementById('btnGenMujer').classList.toggle('activo', gen === 'mujer');
+      document.getElementById('btnGenHombre').classList.toggle('activo', gen === 'hombre');
+      detenerVoz();
+    }
+
+    function seleccionarVoz() {
+      cargarVoces();
+      const prefijo = idiomaActual === 'es' ? 'es' : 'en';
+      const delIdioma = vocesDisponibles.filter(v => v.lang.toLowerCase().startsWith(prefijo));
+      if (!delIdioma.length) return null;
+
+      const pistasMujer = ['female', 'mujer', 'paulina', 'monica', 'mónica', 'sabina', 'helena', 'laura', 'sofia', 'sofía', 'zira', 'samantha', 'victoria', 'google español'];
+      const pistasHombre = ['male', 'hombre', 'jorge', 'diego', 'carlos', 'pablo', 'raul', 'raúl', 'juan', 'david', 'mark', 'daniel', 'alex'];
+      const pistas = generoActual === 'mujer' ? pistasMujer : pistasHombre;
+
+      return delIdioma.find(v => pistas.some(p => v.name.toLowerCase().includes(p))) || delIdioma[0];
+    }
+
+    function hablar(texto) {
+      if (!('speechSynthesis' in window)) {
+        alert('Tu navegador no admite lectura en voz alta.');
+        return;
+      }
+      detenerVoz();
+      const utter = new SpeechSynthesisUtterance(texto);
+      utter.lang = idiomaActual === 'es' ? 'es-ES' : 'en-US';
+      const voz = seleccionarVoz();
+      if (voz) utter.voice = voz;
+      utter.rate = 0.96;
+      utter.pitch = generoActual === 'mujer' ? 1.06 : 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function detenerVoz() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function leerPregunta(num) {
+      const texto = idiomaActual === 'es'
+        ? document.getElementById(`preg-${num}`).innerText
+        : preguntasEn[num];
+      hablar(`${num}. ${texto}`);
+    }
+
+    function leerRespuesta(num) {
+      const val = document.getElementById(`resp-${num}`).value.trim();
+      if (!val) {
+        hablar(idiomaActual === 'es'
+          ? 'Aún no has escrito tu respuesta en esta pregunta.'
+          : 'You have not written your answer for this question yet.');
+        return;
+      }
+      hablar(val);
+    }
+
+    function escucharTodo() {
+      let guion = idiomaActual === 'es'
+        ? 'Taller Interactivo Capítulo 3. Para Reflexionar. Tómate unos minutos para pensar en estas preguntas. '
+        : 'Interactive Workshop Chapter 3. For Reflection. Take a few minutes to think about these questions. ';
+
+      for (let i = 1; i <= 4; i++) {
+        const preg = idiomaActual === 'es'
+          ? document.getElementById(`preg-${i}`).innerText
+          : preguntasEn[i];
+        const resp = document.getElementById(`resp-${i}`).value.trim();
+        guion += `${idiomaActual === 'es' ? 'Pregunta' : 'Question'} ${i}: ${preg} `;
+        if (resp) {
+          guion += `${idiomaActual === 'es' ? 'Tu reflexión:' : 'Your reflection:'} ${resp}. `;
+        }
+      }
+      hablar(guion);
+    }
+
+    function actualizarTodo() {
+      let completadas = 0;
+      const datos = {
+        nombre: document.getElementById('nombreLector').value,
+        fecha: document.getElementById('fechaTaller').value,
+        respuestas: {}
+      };
+
+      for (let i = 1; i <= 4; i++) {
+        const texto = document.getElementById(`resp-${i}`).value;
+        datos.respuestas[i] = texto;
+        const card = document.getElementById(`card-${i}`);
+        if (texto.trim().length > 0) {
+          completadas++;
+          card.classList.add('completada');
+        } else {
+          card.classList.remove('completada');
+        }
+      }
+
+      document.getElementById('barraRelleno').style.width = `${(completadas / 4) * 100}%`;
+      document.getElementById('textoProgreso').textContent = `Avance: ${completadas} de 4 reflexiones completadas`;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(datos));
+
+      const estado = document.getElementById('estadoGuardado');
+      estado.textContent = '✓ Guardado ahora';
+      setTimeout(() => { estado.textContent = '✓ Guardado automático activo'; }, 1500);
+    }
+
+    function restaurarDatos() {
+      const hoy = new Date().toISOString().split('T')[0];
+      const guardado = localStorage.getItem(STORAGE_KEY);
+      if (guardado) {
+        try {
+          const datos = JSON.parse(guardado);
+          document.getElementById('nombreLector').value = datos.nombre || '';
+          document.getElementById('fechaTaller').value = datos.fecha || hoy;
+          for (let i = 1; i <= 4; i++) {
+            document.getElementById(`resp-${i}`).value = (datos.respuestas && datos.respuestas[i]) || '';
+          }
+        } catch (e) {
+          document.getElementById('fechaTaller').value = hoy;
+        }
+      } else {
+        document.getElementById('fechaTaller').value = hoy;
+      }
+      actualizarTodo();
+    }
+
+    function construirResumen() {
+      const nombre = document.getElementById('nombreLector').value.trim();
+      const fecha = document.getElementById('fechaTaller').value || 'Sin fecha';
+      let cuerpo = `TALLER CAPÍTULO 3 · PARA REFLEXIONAR\nNombre: ${nombre}\nFecha: ${fecha}\n----------------------------------------\n\n`;
+      for (let i = 1; i <= 4; i++) {
+        const preg = document.getElementById(`preg-${i}`).innerText.trim();
+        const resp = document.getElementById(`resp-${i}`).value.trim() || '(Sin responder)';
+        cuerpo += `${i}. ${preg}\nRespuesta: ${resp}\n\n`;
+      }
+      return cuerpo;
+    }
+
+    function validarNombre() {
+      const input = document.getElementById('nombreLector');
+      if (!input.value.trim()) {
+        alert('Por favor escribe tu Nombre completo antes de enviar tus respuestas a Angélica.');
+        input.focus();
+        return false;
+      }
+      return true;
+    }
+
+    function enviarCorreo() {
+      if (!validarNombre()) return;
+      const nombre = document.getElementById('nombreLector').value.trim();
+      const destinatario = 'docangelica2411' + '@' + 'gmail.com';
+      const asunto = encodeURIComponent(`Taller Capítulo 3: Para Reflexionar - ${nombre}`);
+      const cuerpo = encodeURIComponent(construirResumen());
+      window.location.href = `mailto:${destinatario}?subject=${asunto}&body=${cuerpo}`;
+    }
+
+    function enviarWhatsApp() {
+      if (!validarNombre()) return;
+      const nombre = document.getElementById('nombreLector').value.trim();
+      const fecha = document.getElementById('fechaTaller').value || '';
+      const mensaje = encodeURIComponent(`Hola Angélica, soy ${nombre}. Ya completé y envié al correo mi Taller del Capítulo 3: Para Reflexionar (${fecha}). ¡Un abrazo!`);
+      window.open(`https://wa.me{mensaje}`, '_blank');
+    }
+
+    function reiniciarTaller() {
+      if (confirm('¿Seguro que deseas borrar todas tus respuestas de este taller para empezar de nuevo?')) {
+        detenerVoz();
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById('nombreLector').value = '';
+        document.getElementById('fechaTaller').value = new Date().toISOString().split('T')[0];
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById(`resp-${i}`).value = '';
+        }
+        actualizarTodo();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', restaurarDatos);
+  </script>
+</body>
+</html>
+
